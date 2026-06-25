@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Correct Foodmates – Where Every Bite Feels Right</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --choc: #3B1A08;
+    --caramel: #C47B2B;
+    --cream: #FDF6EC;
+    --blush: #F5D6C8;
+    --gold: #E8A945;
+    --white: #FFFFFF;
+    --text: #2A1205;
+    --muted: #7A5C44;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    background: rgba(59,26,8,0.96); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5%; height: 68px;
+  }
+  .nav-logo { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 1.4rem; letter-spacing: .02em; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--cream); text-decoration: none; font-size: .95rem; font-weight: 500; transition: color .2s; }
+  .nav-links a:hover { color: var(--gold); }
+  .cart-btn {
+    background: var(--gold); color: var(--choc); border: none; border-radius: 50px;
+    padding: .45rem 1.2rem; font-weight: 600; cursor: pointer; font-size: .9rem;
+    display: flex; align-items: center; gap: .4rem; transition: background .2s;
+  }
+  .cart-btn:hover { background: var(--caramel); color: var(--white); }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .hamburger span { width: 25px; height: 2px; background: var(--gold); border-radius: 2px; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #3B1A08 0%, #7A3B10 50%, #C47B2B 100%);
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 100px 5% 60px;
+    position: relative; overflow: hidden;
+  }
+  #hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 720px; }
+  .hero-badge {
+    display: inline-block; background: rgba(232,169,69,.2); border: 1px solid var(--gold);
+    color: var(--gold); border-radius: 50px; padding: .3rem 1rem; font-size: .85rem;
+    letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1.5rem;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif; font-size: clamp(2.8rem, 7vw, 5rem);
+    color: var(--white); line-height: 1.1; margin-bottom: 1rem;
+  }
+  .hero-title span { color: var(--gold); }
+  .hero-sub { color: rgba(255,255,255,.75); font-size: 1.15rem; margin-bottom: 2.2rem; line-height: 1.7; }
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--gold); color: var(--choc); padding: .85rem 2.2rem;
+    border-radius: 50px; font-weight: 700; font-size: 1rem; border: none;
+    cursor: pointer; transition: all .25s; text-decoration: none; display: inline-block;
+  }
+  .btn-primary:hover { background: var(--white); transform: translateY(-2px); }
+  .btn-outline {
+    background: transparent; color: var(--white); padding: .85rem 2.2rem;
+    border-radius: 50px; font-weight: 600; font-size: 1rem;
+    border: 2px solid rgba(255,255,255,.4); cursor: pointer; transition: all .25s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+  .hero-stats {
+    display: flex; gap: 2.5rem; justify-content: center; margin-top: 3.5rem;
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--gold); font-weight: 900; }
+  .stat-label { font-size: .8rem; color: rgba(255,255,255,.6); text-transform: uppercase; letter-spacing: .06em; }
+
+  /* ── SECTION SHARED ── */
+  section { padding: 90px 5%; }
+  .section-label { font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: var(--caramel); font-weight: 600; margin-bottom: .5rem; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.8rem); color: var(--choc); margin-bottom: 1rem; }
+  .section-sub { color: var(--muted); font-size: 1rem; line-height: 1.7; max-width: 520px; }
+
+  /* ── BEST SELLERS ── */
+  #bestsellers { background: var(--white); }
+  .section-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; flex-wrap: wrap; gap: 1rem; }
+  .view-all { color: var(--caramel); font-weight: 600; text-decoration: none; font-size: .95rem; }
+  .view-all:hover { color: var(--choc); }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.5rem; }
+  .food-card {
+    background: var(--cream); border-radius: 20px; overflow: hidden;
+    transition: transform .25s, box-shadow .25s; cursor: pointer;
+    border: 1px solid rgba(196,123,43,.12);
+  }
+  .food-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(59,26,8,.12); }
+  .card-img { height: 180px; overflow: hidden; background: var(--blush); }
+  .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card-body { padding: 1.1rem 1.2rem 1.3rem; }
+  .card-category { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--caramel); font-weight: 600; margin-bottom: .3rem; }
+  .card-name { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--choc); margin-bottom: .4rem; }
+  .card-desc { font-size: .83rem; color: var(--muted); line-height: 1.5; margin-bottom: .9rem; }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; }
+  .card-price { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--caramel); font-weight: 700; }
+  .add-btn {
+    background: var(--choc); color: var(--gold); border: none; border-radius: 50px;
+    padding: .4rem .9rem; font-size: .82rem; font-weight: 600; cursor: pointer;
+    transition: background .2s;
+  }
+  .add-btn:hover { background: var(--caramel); color: var(--white); }
+
+  /* ── MENU TABS ── */
+  #menu { background: var(--cream); }
+  .tab-bar { display: flex; gap: .7rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+  .tab {
+    padding: .5rem 1.3rem; border-radius: 50px; border: 2px solid rgba(196,123,43,.3);
+    background: transparent; color: var(--muted); font-weight: 600; font-size: .9rem;
+    cursor: pointer; transition: all .2s;
+  }
+  .tab.active, .tab:hover { background: var(--choc); color: var(--gold); border-color: var(--choc); }
+  .menu-section { display: none; }
+  .menu-section.active { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.4rem; }
+
+  /* ── TODAY'S SPECIAL ── */
+  #special {
+    background: linear-gradient(135deg, var(--choc), #7A3B10);
+    color: var(--white);
+  }
+  .special-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+  .special-badge {
+    display: inline-block; background: var(--gold); color: var(--choc);
+    border-radius: 50px; padding: .3rem 1rem; font-size: .8rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1rem;
+  }
+  .special-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3.5vw, 2.6rem); margin-bottom: 1rem; }
+  .special-desc { color: rgba(255,255,255,.75); line-height: 1.7; margin-bottom: 1.5rem; font-size: .97rem; }
+  .special-price-block { display: flex; align-items: baseline; gap: .6rem; margin-bottom: 1.8rem; }
+  .special-price { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--gold); font-weight: 900; }
+  .special-old { font-size: 1rem; color: rgba(255,255,255,.4); text-decoration: line-through; }
+  .special-img {
+    background: rgba(255,255,255,.08); border-radius: 24px;
+    height: 320px; display: flex; align-items: center; justify-content: center;
+    font-size: 7rem; border: 1px solid rgba(255,255,255,.12);
+  }
+
+  /* ── TESTIMONIALS ── */
+  #testimonials { background: var(--white); }
+  .reviews-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 2.5rem; }
+  .review-card { background: var(--cream); border-radius: 16px; padding: 1.5rem; border: 1px solid rgba(196,123,43,.12); }
+  .stars { color: var(--gold); font-size: 1rem; margin-bottom: .7rem; }
+  .review-text { font-size: .92rem; color: var(--text); line-height: 1.65; margin-bottom: 1rem; font-style: italic; }
+  .reviewer { display: flex; align-items: center; gap: .7rem; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--caramel); display: flex; align-items: center; justify-content: center; color: var(--white); font-weight: 700; font-size: .9rem; }
+  .reviewer-name { font-weight: 600; font-size: .88rem; color: var(--choc); }
+  .reviewer-loc { font-size: .78rem; color: var(--muted); }
+
+  /* ── ABOUT ── */
+  #about { background: var(--cream); }
+  .about-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+  .about-img { background: var(--blush); border-radius: 24px; height: 360px; display: flex; align-items: center; justify-content: center; font-size: 8rem; }
+  .about-features { margin-top: 1.5rem; display: flex; flex-direction: column; gap: .9rem; }
+  .feat { display: flex; align-items: flex-start; gap: .8rem; }
+  .feat-icon { font-size: 1.3rem; margin-top: .1rem; }
+  .feat-text strong { display: block; font-size: .95rem; color: var(--choc); }
+  .feat-text span { font-size: .85rem; color: var(--muted); }
+
+  /* ── CONTACT ── */
+  #contact { background: var(--choc); color: var(--white); }
+  .contact-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+  .contact-info .section-title { color: var(--white); }
+  .contact-info .section-sub { color: rgba(255,255,255,.65); }
+  .contact-details { margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem; }
+  .contact-item { display: flex; align-items: center; gap: .8rem; font-size: .95rem; color: rgba(255,255,255,.8); }
+  .contact-item span:first-child { font-size: 1.2rem; }
+  .whatsapp-btn {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: #25D366; color: var(--white); padding: .8rem 1.8rem;
+    border-radius: 50px; font-weight: 700; text-decoration: none; margin-top: 1.5rem;
+    font-size: .95rem; transition: opacity .2s;
+  }
+  .whatsapp-btn:hover { opacity: .85; }
+  .hours-card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 20px; padding: 2rem; }
+  .hours-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--gold); margin-bottom: 1.2rem; }
+  .hours-row { display: flex; justify-content: space-between; padding: .6rem 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: .9rem; color: rgba(255,255,255,.75); }
+  .hours-row:last-child { border-bottom: none; }
+
+  /* ── FOOTER ── */
+  footer { background: #1E0A02; color: rgba(255,255,255,.5); text-align: center; padding: 2rem 5%; font-size: .85rem; }
+  footer strong { color: var(--gold); }
+
+  /* ── FLOATING WHATSAPP ── */
+  .float-wa {
+    position: fixed; bottom: 2rem; right: 2rem; z-index: 200;
+    background: #25D366; color: var(--white); width: 56px; height: 56px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; text-decoration: none; box-shadow: 0 8px 24px rgba(37,211,102,.4);
+    transition: transform .2s;
+  }
+  .float-wa:hover { transform: scale(1.1); }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 6rem; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--choc); color: var(--gold); padding: .7rem 1.5rem;
+    border-radius: 50px; font-size: .9rem; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: all .3s; white-space: nowrap; z-index: 300;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── MOBILE ── */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .special-inner, .about-inner, .contact-inner { grid-template-columns: 1fr; gap: 2rem; }
+    .special-img, .about-img { height: 220px; font-size: 5rem; }
+    .hero-stats { gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">🍰 Correct Foodmates</div>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="cart-btn" onclick="showToast('🛒 Cart coming soon!')">🛒 Cart <span id="cart-count">0</span></button>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-badge">✨ Now Open in Ologuneru, Ibadan</div>
+    <h1 class="hero-title">Correct <span>Foodmates</span></h1>
+    <p class="hero-sub">Where every bite feels right. Handcrafted desserts, snacks, pâffes, and drinks made with love — delivered fresh to your door.</p>
+    <div class="hero-btns">
+      <a href="#menu" class="btn-primary">Browse Our Menu</a>
+      <a href="#special" class="btn-outline">Today's Special</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Menu Items</div></div>
+      <div class="stat"><div class="stat-num">1k+</div><div class="stat-label">Happy Customers</div></div>
+      <div class="stat"><div class="stat-num">4.9★</div><div class="stat-label">Average Rating</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- BEST SELLERS -->
+<section id="bestsellers">
+  <div class="section-head">
+    <div>
+      <div class="section-label">Most Loved</div>
+      <h2 class="section-title">Best Sellers</h2>
+    </div>
+    <a href="#menu" class="view-all">View full menu →</a>
+  </div>
+  <div class="cards-grid">
+    <div class="food-card">
+      <div class="card-img"><img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&q=80" alt="Chocolate Cake"/></div>
+      <div class="card-body">
+        <div class="card-category">Dessert</div>
+        <div class="card-name">Chocolate Fudge Cake</div>
+        <div class="card-desc">Rich, moist layers of dark chocolate sponge with silky ganache.</div>
+        <div class="card-footer">
+          <div class="card-price">₦2,500</div>
+          <button class="add-btn" onclick="addToCart('Chocolate Fudge Cake')">+ Add</button>
+        </div>
+      </div>
+    </div>
+    <div class="food-card">
+      <div class="card-img"><img src="https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=400&q=80" alt="Waffle"/></div>
+      <div class="card-body">
+        <div class="card-category">Pâffe</div>
+        <div class="card-name">Caramel Pâffe Stack</div>
+        <div class="card-desc">Golden crispy pâffes drizzled with warm caramel and whipped cream.</div>
+        <div class="card-footer">
+          <div class="card-price">₦3,000</div>
+          <button class="add-btn" onclick="addToCart('Caramel Pâffe Stack')">+ Add</button>
+        </div>
+      </div>
+    </div>
+    <div class="food-card">
+      <div class="card-img"><img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&q=80" alt="Milkshake"/></div>
+      <div class="card-body">
+        <div class="card-category">Drink</div>
+        <div class="card-name">Strawberry Milkshake</div>
+        <div class="card-desc">Thick, creamy shake blended with fresh strawberries and vanilla ice cream.</div>
+        <div class="card-footer">
+          <div class="card-price">₦1,800</div>
+          <button class="add-btn" onclick="addToCart('Strawberry Milkshake')">+ Add</button>
+        </div>
+      </div>
+    </div>
+    <div class="food-card">
+      <div class="card-img"><img src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400&q=80" alt="Meat Pie"/></div>
+      <div class="card-body">
+        <div class="card-category">Snack</div>
+        <div class="card-name">Meat Pie (2 pcs)</div>
+        <div class="card-desc">Flaky pastry filled with seasoned minced meat, carrots and potatoes.</div>
+        <div class="card-footer">
+          <div class="card-price">₦1,200</div>
+          <button class="add-btn" onclick="addToCart('Meat Pie')">+ Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FULL MENU -->
+<section id="menu">
+  <div class="section-label">Full Menu</div>
+  <h2 class="section-title">What We Serve</h2>
+  <p class="section-sub" style="margin-bottom:2rem">From rich desserts to refreshing drinks — there's something for everyone.</p>
+
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('desserts', this)">🍰 Desserts</button>
+    <button class="tab" onclick="switchTab('snacks', this)">🍿 Snacks</button>
+    <button class="tab" onclick="switchTab('paffes', this)">🧇 Pâffes</button>
+    <button class="tab" onclick="switchTab('drinks', this)">🥤 Drinks</button>
+  </div>
+
+  <!-- DESSERTS -->
+  <div class="menu-section active" id="desserts">
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&q=80" alt="Chocolate Cake"/></div><div class="card-body"><div class="card-category">Dessert</div><div class="card-name">Chocolate Fudge Cake</div><div class="card-desc">Rich dark chocolate layers with silky ganache.</div><div class="card-footer"><div class="card-price">₦2,500</div><button class="add-btn" onclick="addToCart('Chocolate Fudge Cake')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1470124182917-cc6e71b22ecc?w=400&q=80" alt="Creme Brulee"/></div><div class="card-body"><div class="card-category">Dessert</div><div class="card-name">Crème Brûlée</div><div class="card-desc">Classic French custard with a caramelised sugar crust.</div><div class="card-footer"><div class="card-price">₦2,800</div><button class="add-btn" onclick="addToCart('Crème Brûlée')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=400&q=80" alt="Doughnuts"/></div><div class="card-body"><div class="card-category">Dessert</div><div class="card-name">Glazed Doughnuts (3 pcs)</div><div class="card-desc">Fluffy ring doughnuts coated in flavoured sugar glaze.</div><div class="card-footer"><div class="card-price">₦1,500</div><button class="add-btn" onclick="addToCart('Glazed Doughnuts')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1614707267537-b85aaf00c4b7?w=400&q=80" alt="Cupcake"/></div><div class="card-body"><div class="card-category">Dessert</div><div class="card-name">Red Velvet Cupcake</div><div class="card-desc">Moist red velvet with cream cheese frosting on top.</div><div class="card-footer"><div class="card-price">₦1,200</div><button class="add-btn" onclick="addToCart('Red Velvet Cupcake')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=400&q=80" alt="Cookies"/></div><div class="card-body"><div class="card-category">Dessert</div><div class="card-name">Choco Chip Cookies (6 pcs)</div><div class="card-desc">Warm, gooey cookies packed with chocolate chips.</div><div class="card-footer"><div class="card-price">₦900</div><button class="add-btn" onclick="addToCart('Choco Chip Cookies')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400&q=80" alt="Ice Cream Sundae"/></div><div class="card-body"><div class="card-category">Dessert</div><div class="card-name">Ice Cream Sundae</div><div class="card-desc">Two scoops with hot fudge, nuts and a cherry on top.</div><div class="card-footer"><div class="card-price">₦2,000</div><button class="add-btn" onclick="addToCart('Ice Cream Sundae')">+ Add</button></div></div></div>
+  </div>
+
+  <!-- SNACKS -->
+  <div class="menu-section" id="snacks">
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400&q=80" alt="Meat Pie"/></div><div class="card-body"><div class="card-category">Snack</div><div class="card-name">Meat Pie (2 pcs)</div><div class="card-desc">Flaky pastry filled with seasoned minced meat.</div><div class="card-footer"><div class="card-price">₦1,200</div><button class="add-btn" onclick="addToCart('Meat Pie')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1558030006-450675393462?w=400&q=80" alt="Sausage Roll"/></div><div class="card-body"><div class="card-category">Snack</div><div class="card-name">Sausage Roll (2 pcs)</div><div class="card-desc">Golden pastry wrapped around a juicy beef sausage.</div><div class="card-footer"><div class="card-price">₦1,000</div><button class="add-btn" onclick="addToCart('Sausage Roll')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400&q=80" alt="Fries"/></div><div class="card-body"><div class="card-category">Snack</div><div class="card-name">Crispy Fries</div><div class="card-desc">Seasoned golden fries served with dipping sauce.</div><div class="card-footer"><div class="card-price">₦1,500</div><button class="add-btn" onclick="addToCart('Crispy Fries')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1585647347483-22b66260dfff?w=400&q=80" alt="Popcorn"/></div><div class="card-body"><div class="card-category">Snack</div><div class="card-name">Caramel Popcorn</div><div class="card-desc">Light and crunchy popcorn coated in sweet caramel.</div><div class="card-footer"><div class="card-price">₦800</div><button class="add-btn" onclick="addToCart('Caramel Popcorn')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1604908177522-6c8f06b6c835?w=400&q=80" alt="Puff Puff"/></div><div class="card-body"><div class="card-category">Snack</div><div class="card-name">Puff Puff (5 pcs)</div><div class="card-desc">Classic Nigerian deep-fried dough balls, lightly sugared.</div><div class="card-footer"><div class="card-price">₦700</div><button class="add-btn" onclick="addToCart('Puff Puff')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=400&q=80" alt="Croissant"/></div><div class="card-body"><div class="card-category">Snack</div><div class="card-name">Butter Croissant</div><div class="card-desc">Flaky, buttery French pastry baked fresh daily.</div><div class="card-footer"><div class="card-price">₦1,100</div><button class="add-btn" onclick="addToCart('Butter Croissant')">+ Add</button></div></div></div>
+  </div>
+
+  <!-- PAFFES -->
+  <div class="menu-section" id="paffes">
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=400&q=80" alt="Waffle"/></div><div class="card-body"><div class="card-category">Pâffe</div><div class="card-name">Caramel Pâffe Stack</div><div class="card-desc">Golden pâffes drizzled with warm caramel and cream.</div><div class="card-footer"><div class="card-price">₦3,000</div><button class="add-btn" onclick="addToCart('Caramel Pâffe Stack')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1598214886806-c43b28b44e4b?w=400&q=80" alt="Blueberry Waffle"/></div><div class="card-body"><div class="card-category">Pâffe</div><div class="card-name">Blueberry Pâffe</div><div class="card-desc">Crispy pâffe topped with fresh blueberry compote and cream.</div><div class="card-footer"><div class="card-price">₦3,200</div><button class="add-btn" onclick="addToCart('Blueberry Pâffe')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400&q=80" alt="Nutella Waffle"/></div><div class="card-body"><div class="card-category">Pâffe</div><div class="card-name">Nutella Pâffe</div><div class="card-desc">Loaded with Nutella spread, banana slices and crushed nuts.</div><div class="card-footer"><div class="card-price">₦3,500</div><button class="add-btn" onclick="addToCart('Nutella Pâffe')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&q=80" alt="Strawberry Waffle"/></div><div class="card-body"><div class="card-category">Pâffe</div><div class="card-name">Strawberry Pâffe</div><div class="card-desc">Fresh strawberries, whipped cream and powdered sugar.</div><div class="card-footer"><div class="card-price">₦3,000</div><button class="add-btn" onclick="addToCart('Strawberry Pâffe')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1528207776546-365bb710ee93?w=400&q=80" alt="Butter Waffle"/></div><div class="card-body"><div class="card-category">Pâffe</div><div class="card-name">Classic Butter Pâffe</div><div class="card-desc">Simple and perfect — butter, honey and maple syrup.</div><div class="card-footer"><div class="card-price">₦2,500</div><button class="add-btn" onclick="addToCart('Classic Butter Pâffe')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1576506295286-5cda18df43e7?w=400&q=80" alt="Ice Cream Waffle"/></div><div class="card-body"><div class="card-category">Pâffe</div><div class="card-name">Ice Cream Pâffe</div><div class="card-desc">Warm crispy pâffe with a cold scoop of vanilla ice cream.</div><div class="card-footer"><div class="card-price">₦3,800</div><button class="add-btn" onclick="addToCart('Ice Cream Pâffe')">+ Add</button></div></div></div>
+  </div>
+
+  <!-- DRINKS -->
+  <div class="menu-section" id="drinks">
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&q=80" alt="Milkshake"/></div><div class="card-body"><div class="card-category">Drink</div><div class="card-name">Strawberry Milkshake</div><div class="card-desc">Thick shake blended with fresh strawberries and ice cream.</div><div class="card-footer"><div class="card-price">₦1,800</div><button class="add-btn" onclick="addToCart('Strawberry Milkshake')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=400&q=80" alt="Fruit Juice"/></div><div class="card-body"><div class="card-category">Drink</div><div class="card-name">Fresh Fruit Juice</div><div class="card-desc">Freshly squeezed orange, pineapple or watermelon juice.</div><div class="card-footer"><div class="card-price">₦1,200</div><button class="add-btn" onclick="addToCart('Fresh Fruit Juice')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&q=80" alt="Caramel Latte"/></div><div class="card-body"><div class="card-category">Drink</div><div class="card-name">Iced Caramel Latte</div><div class="card-desc">Espresso over ice with caramel syrup and cold milk.</div><div class="card-footer"><div class="card-price">₦2,000</div><button class="add-btn" onclick="addToCart('Iced Caramel Latte')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?w=400&q=80" alt="Hot Cocoa"/></div><div class="card-body"><div class="card-category">Drink</div><div class="card-name">Chocolate Hot Cocoa</div><div class="card-desc">Rich, creamy hot cocoa topped with mini marshmallows.</div><div class="card-footer"><div class="card-price">₦1,500</div><button class="add-btn" onclick="addToCart('Hot Cocoa')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?w=400&q=80" alt="Mango Smoothie"/></div><div class="card-body"><div class="card-category">Drink</div><div class="card-name">Mango Smoothie</div><div class="card-desc">Blended ripe mangoes with yoghurt and a hint of ginger.</div><div class="card-footer"><div class="card-price">₦1,600</div><button class="add-btn" onclick="addToCart('Mango Smoothie')">+ Add</button></div></div></div>
+    <div class="food-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1497534446932-c925b458314e?w=400&q=80" alt="Zobo"/></div><div class="card-body"><div class="card-category">Drink</div><div class="card-name">Zobo Special</div><div class="card-desc">Premium zobo with ginger, cloves and pineapple flavor.</div><div class="card-footer"><div class="card-price">₦1,000</div><button class="add-btn" onclick="addToCart('Zobo Special')">+ Add</button></div></div></div>
+  </div>
+</section>
+
+<!-- TODAY'S SPECIAL -->
+<section id="special">
+  <div class="special-inner">
+    <div>
+      <div class="special-badge">🔥 Today's Special</div>
+      <h2 class="special-title">Nutella Pâffe + Milkshake Combo</h2>
+      <p class="special-desc">Get our fan-favourite Nutella Pâffe paired with any milkshake of your choice at a special discounted price. Available today only!</p>
+      <div class="special-price-block">
+        <div class="special-price">₦4,500</div>
+        <div class="special-old">₦5,300</div>
+      </div>
+      <button class="btn-primary" onclick="addToCart('Nutella Pâffe + Milkshake Combo')">Order This Deal</button>
+    </div>
+    <div class="special-img"><img src="https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=600&q=80" alt="Special Combo" style="width:100%;height:100%;object-fit:cover;border-radius:24px;"/></div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-label">What Customers Say</div>
+  <h2 class="section-title">Real Reviews</h2>
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">"The caramel pâffe is absolutely divine. I ordered twice in one week — no regrets at all!"</div>
+      <div class="reviewer"><div class="avatar">A</div><div><div class="reviewer-name">Adaeze O.</div><div class="reviewer-loc">Ibadan, Nigeria</div></div></div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">"Correct Foodmates lives up to their name. The chocolate cake is the best I've had in Ibadan. Period."</div>
+      <div class="reviewer"><div class="avatar">K</div><div><div class="reviewer-name">Kunle B.</div><div class="reviewer-loc">Ibadan, Nigeria</div></div></div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">"Fast delivery, fresh food and amazing packaging. The zobo special is refreshing and unique!"</div>
+      <div class="reviewer"><div class="avatar">F</div><div><div class="reviewer-name">Fatimah R.</div><div class="reviewer-loc">Ibadan, Nigeria</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-img"><img src="https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=600&q=80" alt="About Us" style="width:100%;height:100%;object-fit:cover;border-radius:24px;"/></div>
+    <div>
+      <div class="section-label">Our Story</div>
+      <h2 class="section-title">Made with Love, Served with Pride</h2>
+      <p class="section-sub">Correct Foodmates was born from a simple belief — everyone deserves food that makes them smile. We craft every dessert, snack, and drink with fresh ingredients and genuine care.</p>
+      <div class="about-features">
+        <div class="feat"><div class="feat-icon">🥚</div><div class="feat-text"><strong>Fresh Ingredients Daily</strong><span>We never use yesterday's supplies</span></div></div>
+        <div class="feat"><div class="feat-icon">🚀</div><div class="feat-text"><strong>Fast Delivery</strong><span>Order via WhatsApp, get it fast</span></div></div>
+        <div class="feat"><div class="feat-icon">💯</div><div class="feat-text"><strong>Satisfaction Guaranteed</strong><span>Not happy? We'll make it right</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="contact-info">
+      <div class="section-label" style="color:var(--gold)">Get In Touch</div>
+      <h2 class="section-title">Order Now or Visit Us</h2>
+      <p class="section-sub">Ready to treat yourself? Reach out via WhatsApp to place your order or ask any questions.</p>
+      <div class="contact-details">
+        <div class="contact-item"><span>📍</span><span>Ologuneru, Along Eruwa Road, Ibadan, Oyo State, Nigeria</span></div>
+        <div class="contact-item"><span>📞</span><span>+234 8051321139</span></div>
+        <div class="contact-item"><span>📧</span><span>loladecorrect@gmail.com</span></div>
+        <div class="contact-item"><span>📱</span><span>@correctfoodmates on Instagram</span></div>
+      </div>
+      <a href="https://wa.me/2348051321139" class="whatsapp-btn" target="_blank">💬 Order on WhatsApp</a>
+    </div>
+    <div class="hours-card">
+      <div class="hours-title">⏰ Opening Hours</div>
+      <div class="hours-row"><span>Monday – Friday</span><span>8:00am – 9:00pm</span></div>
+      <div class="hours-row"><span>Saturday</span><span>9:00am – 10:00pm</span></div>
+      <div class="hours-row"><span>Sunday</span><span>10:00am – 8:00pm</span></div>
+      <div class="hours-row"><span>Public Holidays</span><span>10:00am – 7:00pm</span></div>
+      <br>
+      <p style="font-size:.82rem;color:rgba(255,255,255,.5)">Delivery available within Ibadan. WhatsApp us to confirm your area.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 <strong>Correct Foodmates</strong> · Ibadan, Nigeria · Where Every Bite Feels Right 🍰</p>
+</footer>
+
+<!-- FLOATING WHATSAPP -->
+<a href="https://wa.me/2348051321139" class="float-wa" target="_blank" title="Order on WhatsApp">💬</a>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+  let cartCount = 0;
+
+  function addToCart(item) {
+    cartCount++;
+    document.getElementById('cart-count').textContent = cartCount;
+    showToast('✅ ' + item + ' added to cart!');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.menu-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function toggleMenu() {
+    const links = document.querySelector('.nav-links');
+    links.style.display = links.style.display === 'flex' ? 'none' : 'flex';
+    links.style.flexDirection = 'column';
+    links.style.position = 'absolute';
+    links.style.top = '68px';
+    links.style.left = '0';
+    links.style.width = '100%';
+    links.style.background = '#3B1A08';
+    links.style.padding = '1rem 5%';
+  }
+</script>
+</body>
+</html>
